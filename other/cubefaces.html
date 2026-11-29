@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cube Net Spatial Reasoning Quiz</title>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <!-- Three.js for interactive 3D cube folding verification -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        :root {
+            --bg-page: #f1f5f9;
+            --bg-card: #ffffff;
+            --bg-subtle: #f8fafc;
+            --border: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --text-light: #64748b;
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --primary-soft: #eef2ff;
+            --success: #059669;
+            --success-bg: #ecfdf5;
+            --success-border: #a7f3d0;
+            --danger: #e11d48;
+            --danger-bg: #fff1f2;
+            --danger-border: #fecdd3;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+            --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        /* ================= HEADER ================= */
+        .app-header {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 30;
+        }
+
+        .header-inner {
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 12px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.25);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-main);
+            line-height: 1.2;
+        }
+
+        .brand-sub {
+            font-size: 12px;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        .header-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .control-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-main);
+            height: 36px;
+        }
+
+        .control-pill label {
+            color: var(--text-light);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            font-weight: 700;
+        }
+
+        .control-pill select {
+            border: none;
+            background: transparent;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-main);
+            cursor: pointer;
+            outline: none;
+        }
+
+        .toggle-btn {
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.15s, border-color 0.15s;
+        }
+
+        .toggle-btn:hover {
+            background: #eef2ff;
+            border-color: #c7d2fe;
+        }
+
+        .toggle-btn input {
+            accent-color: var(--primary);
+            width: 15px;
+            height: 15px;
+            cursor: pointer;
+        }
+
+        .stat-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            height: 36px;
+        }
+
+        .stat-streak {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            color: #92400e;
+        }
+
+        .stat-score {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+        }
+
+        /* ================= MAIN GRID ================= */
+        .main-container {
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            align-items: stretch;
+        }
+
+        @media (max-width: 900px) {
+            .main-container {
+                grid-template-columns: 1fr;
+                padding: 14px;
+                gap: 16px;
+            }
+        }
+
+        .panel-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .panel-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tag-badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            border: 1px solid #c7d2fe;
+            white-space: nowrap;
+        }
+
+        /* ================= LEFT PANEL: 2D CUBE NET ================= */
+        .clue-banner {
+            margin: 14px 18px 0;
+            padding: 10px 14px;
+            background: #eef2ff;
+            border: 1px solid #c7d2fe;
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            color: #1e1b4b;
+            line-height: 1.45;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .clue-banner-icon {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            background: var(--primary);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+
+        .net-stage {
+            flex: 1;
+            min-height: 350px;
+            padding: 28px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 18px 18px;
+        }
+
+        .net-grid {
+            display: grid;
+            gap: 6px;
+            margin: auto;
+        }
+
+        .net-slot {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .net-tile {
+            width: 100%;
+            height: 100%;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 3px 8px rgba(15, 23, 42, 0.12);
+            border: 2px solid rgba(15, 23, 42, 0.16);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            user-select: none;
+        }
+
+        .net-tile.is-clue {
+            border: 3px solid #0f172a;
+            box-shadow: 0 0 0 4px rgba(15, 23, 42, 0.14), 0 6px 14px rgba(15, 23, 42, 0.18);
+            z-index: 4;
+        }
+
+        .net-tile.is-target-revealed {
+            box-shadow: 0 0 0 4px #10b981, 0 8px 18px rgba(16, 185, 129, 0.35);
+            animation: pulseRing 1.4s infinite;
+            z-index: 5;
+        }
+
+        @keyframes pulseRing {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+
+        .tile-symbol {
+            font-size: 22px;
+            font-weight: 800;
+            line-height: 1;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+
+        .tile-clue-pill {
+            margin-top: 4px;
+            padding: 2px 6px;
+            border-radius: 5px;
+            background: rgba(15, 23, 42, 0.92);
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .tile-revealed-pill {
+            position: absolute;
+            bottom: 4px;
+            padding: 1px 5px;
+            border-radius: 4px;
+            background: rgba(15, 23, 42, 0.78);
+            color: #ffffff;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+        }
+
+        .tile-revealed-pill.is-target {
+            background: #059669;
+        }
+
+        /* Directional Edge Arrow attached cleanly to the Clue Tile */
+        .edge-arrow-badge {
+            position: absolute;
+            background: #0f172a;
+            color: #ffffff;
+            border: 2px solid #ffffff;
+            border-radius: 999px;
+            padding: 2px 8px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.03em;
+            white-space: nowrap;
+            box-shadow: 0 3px 8px rgba(15, 23, 42, 0.3);
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .edge-UP {
+            top: -13px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .edge-DOWN {
+            bottom: -13px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .edge-LEFT {
+            left: -14px;
+            top: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .edge-RIGHT {
+            right: -14px;
+            top: 50%;
+            transform: translate(50%, -50%);
+        }
+
+        .panel-footer {
+            padding: 12px 18px;
+            background: var(--bg-subtle);
+            border-top: 1px solid var(--border);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* ================= RIGHT PANEL: QUIZ + 3D STAGE ================= */
+        .quiz-body {
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            flex: 1;
+        }
+
+        .question-box {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 16px;
+        }
+
+        .question-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .question-num {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--primary);
+        }
+
+        .question-text {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.4;
+        }
+
+        .question-text highlight {
+            background: #fef08a;
+            padding: 1px 6px;
+            border-radius: 6px;
+            font-weight: 800;
+        }
+
+        .question-hint {
+            margin-top: 6px;
+            font-size: 12.5px;
+            color: var(--text-light);
+            line-height: 1.45;
+        }
+
+        /* 6 Color Choice Buttons Grid */
+        .choices-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        @media (max-width: 480px) {
+            .choices-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .choice-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 12px;
+            border-radius: var(--radius-md);
+            border: 2px solid var(--border);
+            background: var(--bg-card);
+            cursor: pointer;
+            text-align: left;
+            font-family: inherit;
+            transition: all 0.15s ease;
+            position: relative;
+        }
+
+        .choice-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: #f8fafc;
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .choice-btn:disabled {
+            cursor: default;
+        }
+
+        .choice-btn.is-correct {
+            border-color: var(--success);
+            background: var(--success-bg);
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
+        }
+
+        .choice-btn.is-wrong {
+            border-color: var(--danger);
+            background: var(--danger-bg);
+            opacity: 0.9;
+        }
+
+        .choice-btn.is-dimmed {
+            opacity: 0.55;
+        }
+
+        .choice-swatch {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 15px;
+            flex-shrink: 0;
+            border: 1px solid rgba(0, 0, 0, 0.15);
+        }
+
+        .choice-label {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .choice-status {
+            margin-left: auto;
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        /* Feedback Banner */
+        .feedback-card {
+            padding: 13px 15px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            display: none;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .feedback-card.visible {
+            display: flex;
+        }
+
+        .feedback-card.correct {
+            background: var(--success-bg);
+            border-color: var(--success-border);
+            color: #064e3b;
+        }
+
+        .feedback-card.wrong {
+            background: var(--danger-bg);
+            border-color: var(--danger-border);
+            color: #881337;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .feedback-title {
+            font-size: 14px;
+            font-weight: 800;
+            margin-bottom: 3px;
+        }
+
+        .feedback-desc {
+            font-size: 12.5px;
+            line-height: 1.45;
+        }
+
+        .next-btn {
+            padding: 9px 16px;
+            border-radius: 10px;
+            border: none;
+            background: var(--primary);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.25);
+            transition: background 0.15s;
+            flex-shrink: 0;
+        }
+
+        .next-btn:hover {
+            background: var(--primary-hover);
+        }
+
+        /* ================= 3D VERIFICATION VIEWPORT ================= */
+        .three-wrapper {
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background: #0f172a;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .three-viewport {
+            width: 100%;
+            height: 250px;
+            position: relative;
+            cursor: grab;
+            touch-action: none;
+        }
+
+        .three-viewport:active {
+            cursor: grabbing;
+        }
+
+        .three-viewport canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        .three-hud-top {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .three-hud-pill {
+            background: rgba(15, 23, 42, 0.82);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #e2e8f0;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 8px;
+        }
+
+        /* Lock overlay before answering so user solves mentally first */
+        .three-lock-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.86);
+            backdrop-filter: blur(6px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            color: #f8fafc;
+            z-index: 10;
+            transition: opacity 0.25s ease;
+        }
+
+        .three-lock-overlay.unlocked {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .lock-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: rgba(99, 102, 241, 0.22);
+            border: 1px solid rgba(129, 140, 248, 0.45);
+            color: #a5b4fc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+        }
+
+        .three-controls-bar {
+            background: #1e293b;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 9px 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #cbd5e1;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .three-controls-bar input[type="range"] {
+            flex: 1;
+            accent-color: #6366f1;
+            cursor: pointer;
+        }
+
+        .mini-action-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .mini-action-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <!-- TOP HEADER -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                        <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                        <line x1="12" y1="22.08" x2="12" y2="12" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="brand-title">Cube Fold Studio</div>
+                    <div class="brand-sub">3D Spatial Reasoning &amp; Net Folding</div>
+                </div>
+            </div>
+
+            <div class="header-controls">
+                <!-- Clue Face Filter -->
+                <div class="control-pill">
+                    <label for="clue-filter">Clue</label>
+                    <select id="clue-filter" title="Choose which face is given as the clue">
+                        <option value="RANDOM">Any Face (Mixed)</option>
+                        <option value="TOP">Given: TOP</option>
+                        <option value="BOTTOM">Given: BOTTOM</option>
+                        <option value="FRONT">Given: FRONT</option>
+                        <option value="BACK">Given: BACK</option>
+                        <option value="LEFT">Given: LEFT</option>
+                        <option value="RIGHT">Given: RIGHT</option>
+                    </select>
+                </div>
+
+                <!-- Symbols Accessibility Toggle -->
+                <label class="control-pill toggle-btn" title="Show geometric shapes alongside colors">
+                    <input type="checkbox" id="toggle-symbols" checked />
+                    <span>Symbols</span>
+                </label>
+
+                <!-- Streak -->
+                <div class="stat-badge stat-streak" title="Current streak">
+                    <span>🔥</span>
+                    <span id="streak-val">0</span>
+                </div>
+
+                <!-- Score -->
+                <div class="stat-badge stat-score" title="Total score">
+                    <span>🎯</span>
+                    <span id="score-val">0 / 0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN TWO-COLUMN WORKSPACE -->
+    <main class="main-container">
+        <!-- LEFT PANEL: 2D UNFOLDED NET -->
+        <section class="panel-card" aria-label="Unfolded 2D Cube Net">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <span>Unfolded 2D Net</span>
+                </div>
+                <span id="net-shape-badge" class="tag-badge">Standard Cross</span>
+            </div>
+
+            <div class="clue-banner" id="clue-banner">
+                <div class="clue-banner-icon">i</div>
+                <div id="clue-banner-text">Loading clue orientation...</div>
+            </div>
+
+            <div class="net-stage" id="net-stage">
+                <div class="net-grid" id="net-grid"></div>
+            </div>
+
+            <div class="panel-footer">
+                <span><strong>Bold Border</strong> = Given Clue Face</span>
+                <span><strong>Arrow Badge</strong> = Edge direction on 3D cube</span>
+            </div>
+        </section>
+
+        <!-- RIGHT PANEL: QUESTION + 3D FOLDING SIMULATOR -->
+        <section class="panel-card" aria-label="Spatial Question and 3D Verification">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <span>Spatial Challenge</span>
+                </div>
+                <span id="question-counter" class="tag-badge">Puzzle #1</span>
+            </div>
+
+            <div class="quiz-body">
+                <!-- Question Card -->
+                <div class="question-box">
+                    <div class="question-meta">
+                        <span class="question-num" id="question-clue-tag">CLUE: TOP FACE</span>
+                        <button type="button" class="mini-action-btn" style="background:#eef2ff;color:#4f46e5;border-color:#c7d2fe;" id="btn-skip">
+                            New Net ↻
+                        </button>
+                    </div>
+                    <div class="question-text" id="question-text">
+                        When folded into a 3D cube, which color lands on the <highlight>BOTTOM</highlight> face?
+                    </div>
+                    <div class="question-hint" id="question-hint">
+                        Imagine folding all flaps away from you by 90° so the colored faces remain on the outside.
+                    </div>
+                </div>
+
+                <!-- 6 Color Choices -->
+                <div class="choices-grid" id="choices-grid"></div>
+
+                <!-- Feedback Banner -->
+                <div class="feedback-card" id="feedback-card" role="status" aria-live="polite">
+                    <div>
+                        <div class="feedback-title" id="feedback-title">Correct!</div>
+                        <div class="feedback-desc" id="feedback-desc">Explanation goes here.</div>
+                    </div>
+                    <button type="button" class="next-btn" id="btn-next">Next Puzzle →</button>
+                </div>
+
+                <!-- Interactive 3D Folding Verification -->
+                <div class="three-wrapper">
+                    <div class="three-viewport" id="three-viewport">
+                        <div class="three-hud-top">
+                            <span class="three-hud-pill">3D View • Drag to rotate</span>
+                            <span class="three-hud-pill" id="three-orientation-hud">TOP (+Y) • FRONT (+Z)</span>
+                        </div>
+
+                        <div class="three-lock-overlay" id="three-lock-overlay">
+                            <div class="lock-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                                </svg>
+                            </div>
+                            <div style="font-size:13px;font-weight:700;margin-bottom:2px;">3D Folding Preview Locked</div>
+                            <div style="font-size:11.5px;color:#94a3b8;max-width:260px;">
+                                Pick a color above to unlock and watch the net fold in 3D!
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="three-controls-bar">
+                        <span>Fold</span>
+                        <input type="range" id="fold-slider" min="0" max="100" value="100" aria-label="3D Fold Percentage" />
+                        <span id="fold-pct" style="min-width:36px;text-align:right;">100%</span>
+                        <button type="button" class="mini-action-btn" id="btn-animate-fold">Replay Fold</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // =========================================================================
+        // 1. COLOR PALETTE & ALL 11 VALID CUBE NETS (HEXOMINOES)
+        // =========================================================================
+        const PALETTE = [
+            { id: 'red',    name: 'Red',    hex: '#ef4444', text: '#ffffff', symbol: '●' },
+            { id: 'blue',   name: 'Blue',   hex: '#3b82f6', text: '#ffffff', symbol: '▲' },
+            { id: 'green',  name: 'Green',  hex: '#10b981', text: '#ffffff', symbol: '■' },
+            { id: 'amber',  name: 'Yellow', hex: '#f59e0b', text: '#0f172a', symbol: '◆' },
+            { id: 'purple', name: 'Purple', hex: '#8b5cf6', text: '#ffffff', symbol: '★' },
+            { id: 'cyan',   name: 'Cyan',   hex: '#06b6d4', text: '#0f172a', symbol: '✚' }
+        ];
+
+        const CUBE_NETS = [
+            { name: 'Standard Cross (1-4-1)', cells: [[1,0],[0,1],[1,1],[2,1],[3,1],[1,2]] },
+            { name: 'Offset Cross (1-4-1)',   cells: [[0,0],[0,1],[1,1],[2,1],[3,1],[1,2]] },
+            { name: 'Long Cross (1-4-1)',     cells: [[0,0],[0,1],[1,1],[2,1],[3,1],[2,2]] },
+            { name: 'End Cross (1-4-1)',      cells: [[0,0],[0,1],[1,1],[2,1],[3,1],[3,2]] },
+            { name: 'T-Net (1-4-1)',          cells: [[1,0],[0,1],[1,1],[2,1],[3,1],[2,2]] },
+            { name: 'Z-Net (1-4-1)',          cells: [[0,0],[0,1],[1,1],[2,1],[3,1],[0,2]] },
+            { name: '2-3-1 Hook Net',         cells: [[0,0],[1,0],[1,1],[2,1],[3,1],[1,2]] },
+            { name: '2-3-1 Slide Net',        cells: [[0,0],[1,0],[1,1],[2,1],[3,1],[2,2]] },
+            { name: '2-3-1 Wing Net',         cells: [[0,0],[1,0],[1,1],[2,1],[3,1],[3,2]] },
+            { name: '3-3 Zigzag Net',         cells: [[0,0],[1,0],[2,0],[2,1],[3,1],[4,1]] },
+            { name: '2-2-2 Staircase Net',    cells: [[0,0],[1,0],[1,1],[2,1],[2,2],[3,2]] }
+        ];
+
+        // Standard 3D Cube World Normals:
+        // +X = RIGHT, -X = LEFT, +Y = TOP, -Y = BOTTOM, +Z = FRONT (toward viewer), -Z = BACK
+        const WORLD_FACES = {
+            TOP:    { name: 'TOP',    normal: new THREE.Vector3(0,  1,  0), opposite: 'BOTTOM' },
+            BOTTOM: { name: 'BOTTOM', normal: new THREE.Vector3(0, -1,  0), opposite: 'TOP'    },
+            FRONT:  { name: 'FRONT',  normal: new THREE.Vector3(0,  0,  1), opposite: 'BACK'   },
+            BACK:   { name: 'BACK',   normal: new THREE.Vector3(0,  0, -1), opposite: 'FRONT'  },
+            RIGHT:  { name: 'RIGHT',  normal: new THREE.Vector3(1,  0,  0), opposite: 'LEFT'   },
+            LEFT:   { name: 'LEFT',   normal: new THREE.Vector3(-1, 0,  0), opposite: 'RIGHT'  }
+        };
+
+        const FACE_NAMES = ['TOP', 'BOTTOM', 'FRONT', 'BACK', 'LEFT', 'RIGHT'];
+
+        const EDGE_DIRS = [
+            { key: 'UP',    dx:  0, dy: -1, arrow: '↑', label: 'top'    },
+            { key: 'DOWN',  dx:  0, dy:  1, arrow: '↓', label: 'bottom' },
+            { key: 'LEFT',  dx: -1, dy:  0, arrow: '←', label: 'left'   },
+            { key: 'RIGHT', dx:  1, dy:  0, arrow: '→', label: 'right'  }
+        ];
+
+        // =========================================================================
+        // 2. APPLICATION STATE
+        // =========================================================================
+        const state = {
+            score: 0,
+            attempted: 0,
+            streak: 0,
+            puzzleNum: 1,
+            clueFilter: 'RANDOM',
+            showSymbols: true,
+            answered: false,
+            selectedColorId: null,
+            puzzle: null,
+            foldProgress: 1.0,
+            animatingFold: false
+        };
+
+        // =========================================================================
+        // 3. EXACT 3D FOLDING & ORIENTATION MATH
+        // =========================================================================
+        function rotateAndNormalizeCells(cells) {
+            let pts = cells.map(([x, y]) => [x, y]);
+            // Random reflection
+            if (Math.random() < 0.5) {
+                pts = pts.map(([x, y]) => [-x, y]);
+            }
+            // Random 90-degree rotation (0..3)
+            const rot = Math.floor(Math.random() * 4);
+            for (let r = 0; r < rot; r++) {
+                pts = pts.map(([x, y]) => [-y, x]);
+            }
+            const minX = Math.min(...pts.map(p => p[0]));
+            const minY = Math.min(...pts.map(p => p[1]));
+            return pts.map(([x, y]) => [x - minX, y - minY]);
+        }
+
+        function vectorToFaceName(v) {
+            const rx = Math.round(v.x);
+            const ry = Math.round(v.y);
+            const rz = Math.round(v.z);
+            if (ry ===  1) return 'TOP';
+            if (ry === -1) return 'BOTTOM';
+            if (rz ===  1) return 'FRONT';
+            if (rz === -1) return 'BACK';
+            if (rx ===  1) return 'RIGHT';
+            if (rx === -1) return 'LEFT';
+            return 'UNKNOWN';
+        }
+
+        /**
+         * Computes the folded 3D basis (U, V, N) of every tile starting from `clueIdx`,
+         * then applies the unique proper 3D rotation R so that:
+         *  1. The clue tile's folded normal lands on `clueFaceName`'s outward normal.
+         *  2. The clue tile's marked edge (`edgeDirObj`) points along `edgeTargetFaceName`'s outward normal.
+         */
+        function solveCubeOrientation(cells, clueIdx, clueFaceName, edgeDirObj, edgeTargetFaceName) {
+            const n = cells.length;
+            const visited = new Array(n).fill(false);
+            const parent = new Array(n).fill(-1);
+            const children = Array.from({ length: n }, () => []);
+            const localFrame = new Array(n);
+
+            // In flat XY plane facing +Z:
+            // U = +X (rightward along +col), V = -Y (downward along +row), N = +Z (toward viewer)
+            localFrame[clueIdx] = {
+                U: new THREE.Vector3(1, 0, 0),
+                V: new THREE.Vector3(0, -1, 0),
+                N: new THREE.Vector3(0, 0, 1)
+            };
+
+            const queue = [clueIdx];
+            visited[clueIdx] = true;
+
+            while (queue.length > 0) {
+                const curr = queue.shift();
+                const [cx, cy] = cells[curr];
+                const { U, V, N } = localFrame[curr];
+
+                for (let next = 0; next < n; next++) {
+                    if (visited[next]) continue;
+                    const [nx, ny] = cells[next];
+                    const dx = nx - cx;
+                    const dy = ny - cy;
+
+                    if (Math.abs(dx) + Math.abs(dy) === 1) {
+                        visited[next] = true;
+                        parent[next] = curr;
+                        children[curr].push({ idx: next, dx, dy });
+
+                        let nextU = U.clone();
+                        let nextV = V.clone();
+                        let nextN = N.clone();
+
+                        // Fold 90 degrees away from N (into the closed cube)
+                        if (dx === 1) {
+                            nextN = U.clone();
+                            nextU = N.clone().negate();
+                        } else if (dx === -1) {
+                            nextN = U.clone().negate();
+                            nextU = N.clone();
+                        } else if (dy === 1) {
+                            nextN = V.clone();
+                            nextV = N.clone().negate();
+                        } else if (dy === -1) {
+                            nextN = V.clone().negate();
+                            nextV = N.clone();
+                        }
+
+                        localFrame[next] = { U: nextU, V: nextV, N: nextN };
+                        queue.push(next);
+                    }
+                }
+            }
+
+            // Clue tile's folded normal in local space is (0, 0, 1).
+            // Clue tile's marked edge direction in local folded space:
+            const localEdgeVec = new THREE.Vector3();
+            if (edgeDirObj.key === 'RIGHT') localEdgeVec.set(1, 0, 0);
+            if (edgeDirObj.key === 'LEFT')  localEdgeVec.set(-1, 0, 0);
+            if (edgeDirObj.key === 'DOWN')  localEdgeVec.set(0, -1, 0);
+            if (edgeDirObj.key === 'UP')    localEdgeVec.set(0, 1, 0);
+
+            const localNormalVec = new THREE.Vector3(0, 0, 1);
+            const localThirdVec = new THREE.Vector3().crossVectors(localNormalVec, localEdgeVec);
+
+            // Target world vectors
+            const worldNormalVec = WORLD_FACES[clueFaceName].normal.clone();
+            const worldEdgeVec = WORLD_FACES[edgeTargetFaceName].normal.clone();
+            const worldThirdVec = new THREE.Vector3().crossVectors(worldNormalVec, worldEdgeVec);
+
+            // Orthonormal basis matrices: M_local and M_world -> R = M_world * M_local^T
+            const mLocal = new THREE.Matrix4().makeBasis(localNormalVec, localEdgeVec, localThirdVec);
+            const mWorld = new THREE.Matrix4().makeBasis(worldNormalVec, worldEdgeVec, worldThirdVec);
+            const mLocalInv = mLocal.clone().transpose();
+            const worldRotationMatrix = new THREE.Matrix4().multiplyMatrices(mWorld, mLocalInv);
+            const worldQuat = new THREE.Quaternion().setFromRotationMatrix(worldRotationMatrix);
+
+            const faceByPosition = {};
+            const positionByIdx = {};
+
+            for (let i = 0; i < n; i++) {
+                const worldN = localFrame[i].N.clone().applyQuaternion(worldQuat);
+                const faceName = vectorToFaceName(worldN);
+                faceByPosition[faceName] = i;
+                positionByIdx[i] = faceName;
+            }
+
+            return {
+                parent,
+                children,
+                faceByPosition,
+                positionByIdx,
+                worldQuat
+            };
+        }
+
+        // =========================================================================
+        // 4. PUZZLE GENERATOR
+        // =========================================================================
+        function generatePuzzle() {
+            const template = CUBE_NETS[Math.floor(Math.random() * CUBE_NETS.length)];
+            const cells = rotateAndNormalizeCells(template.cells);
+            const colors = [...PALETTE].sort(() => Math.random() - 0.5);
+
+            // Choose any of the 6 squares as the Clue Tile
+            const clueIdx = Math.floor(Math.random() * 6);
+
+            // Choose which 3D face the Clue Tile represents
+            const clueFaceName = state.clueFilter === 'RANDOM'
+                ? FACE_NAMES[Math.floor(Math.random() * FACE_NAMES.length)]
+                : state.clueFilter;
+
+            // Choose one of the 4 edges of the Clue Tile to anchor its rotation
+            const edgeDirObj = EDGE_DIRS[Math.floor(Math.random() * EDGE_DIRS.length)];
+
+            // Pick a valid orthogonal 3D face for that edge to point toward
+            const oppClue = WORLD_FACES[clueFaceName].opposite;
+            const orthogonalFaces = FACE_NAMES.filter(f => f !== clueFaceName && f !== oppClue);
+            // Prefer intuitive reference directions (TOP, FRONT, RIGHT) first
+            const priority = ['TOP', 'FRONT', 'RIGHT', 'BACK', 'LEFT', 'BOTTOM'];
+            orthogonalFaces.sort((a, b) => priority.indexOf(a) - priority.indexOf(b));
+            const edgeTargetFaceName = orthogonalFaces[Math.floor(Math.random() * Math.min(2, orthogonalFaces.length))];
+
+            // Solve exact 3D fold mapping
+            const foldInfo = solveCubeOrientation(cells, clueIdx, clueFaceName, edgeDirObj, edgeTargetFaceName);
+
+            // Choose one of the other 5 faces as the target question
+            const targetCandidates = FACE_NAMES.filter(f => f !== clueFaceName);
+            const targetFaceName = targetCandidates[Math.floor(Math.random() * targetCandidates.length)];
+            const targetIdx = foldInfo.faceByPosition[targetFaceName];
+
+            return {
+                netName: template.name,
+                cells,
+                colors,
+                clueIdx,
+                clueFaceName,
+                clueColor: colors[clueIdx],
+                edgeDirObj,
+                edgeTargetFaceName,
+                targetFaceName,
+                targetIdx,
+                correctColor: colors[targetIdx],
+                foldInfo
+            };
+        }
+
+        // =========================================================================
+        // 5. RENDER 2D CUBE NET & UI
+        // =========================================================================
+        function render2DNet() {
+            const p = state.puzzle;
+            const gridEl = document.getElementById('net-grid');
+            const stageEl = document.getElementById('net-stage');
+
+            const cols = Math.max(...p.cells.map(c => c[0])) + 1;
+            const rows = Math.max(...p.cells.map(c => c[1])) + 1;
+
+            // Calculate optimal square tile size so the net fits comfortably in the stage
+            const availW = Math.max(220, (stageEl.clientWidth || 360) - 64);
+            const availH = Math.max(220, (stageEl.clientHeight || 340) - 64);
+            const tileSize = Math.floor(Math.min(availW / cols, availH / rows, 74));
+
+            gridEl.style.gridTemplateColumns = `repeat(${cols}, ${tileSize}px)`;
+            gridEl.style.gridTemplateRows = `repeat(${rows}, ${tileSize}px)`;
+            gridEl.innerHTML = '';
+
+            const lookup = {};
+            p.cells.forEach(([c, r], idx) => {
+                lookup[`${c},${r}`] = idx;
+            });
+
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const slot = document.createElement('div');
+                    slot.className = 'net-slot';
+
+                    const idx = lookup[`${c},${r}`];
+                    if (idx !== undefined) {
+                        const color = p.colors[idx];
+                        const isClue = idx === p.clueIdx;
+                        const isTargetRevealed = state.answered && idx === p.targetIdx;
+
+                        const tile = document.createElement('div');
+                        tile.className = `net-tile${isClue ? ' is-clue' : ''}${isTargetRevealed ? ' is-target-revealed' : ''}`;
+                        tile.style.backgroundColor = color.hex;
+                        tile.style.color = color.text;
+
+                        if (state.showSymbols) {
+                            const sym = document.createElement('div');
+                            sym.className = 'tile-symbol';
+                            sym.textContent = color.symbol;
+                            tile.appendChild(sym);
+                        }
+
+                        if (isClue) {
+                            const badge = document.createElement('div');
+                            badge.className = 'tile-clue-pill';
+                            badge.textContent = p.clueFaceName;
+                            tile.appendChild(badge);
+
+                            const arrow = document.createElement('div');
+                            arrow.className = `edge-arrow-badge edge-${p.edgeDirObj.key}`;
+                            arrow.textContent = `${p.edgeDirObj.arrow} ${p.edgeTargetFaceName}`;
+                            tile.appendChild(arrow);
+                        } else if (state.answered) {
+                            const rev = document.createElement('div');
+                            rev.className = `tile-revealed-pill${isTargetRevealed ? ' is-target' : ''}`;
+                            rev.textContent = p.foldInfo.positionByIdx[idx];
+                            tile.appendChild(rev);
+                        }
+
+                        slot.appendChild(tile);
+                    }
+
+                    gridEl.appendChild(slot);
+                }
+            }
+        }
+
+        function renderQuizUI() {
+            const p = state.puzzle;
+            document.getElementById('net-shape-badge').textContent = p.netName;
+            document.getElementById('question-counter').textContent = `Puzzle #${state.puzzleNum}`;
+            document.getElementById('question-clue-tag').textContent = `CLUE: ${p.clueFaceName} FACE`;
+
+            document.getElementById('clue-banner-text').innerHTML =
+                `The <strong>${p.clueColor.name}</strong> square is the <strong>${p.clueFaceName}</strong> face, with its <strong>${p.edgeDirObj.label} edge (${p.edgeDirObj.arrow})</strong> pointing toward <strong>${p.edgeTargetFaceName}</strong>.`;
+
+            document.getElementById('question-text').innerHTML =
+                `When folded into a 3D cube, which color lands on the <highlight>${p.targetFaceName}</highlight> face?`;
+
+            const isOpposite = p.targetFaceName === WORLD_FACES[p.clueFaceName].opposite;
+            document.getElementById('question-hint').textContent = isOpposite
+                ? `Hint: ${p.targetFaceName} is directly opposite ${p.clueFaceName} (two 90° folds apart in a straight line).`
+                : `Hint: Fold all flaps away from you by 90° while keeping ${p.clueColor.name} on ${p.clueFaceName} oriented toward ${p.edgeTargetFaceName}.`;
+
+            // Render 6 color choice buttons
+            const choicesGrid = document.getElementById('choices-grid');
+            choicesGrid.innerHTML = '';
+
+            PALETTE.forEach(color => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'choice-btn';
+                btn.disabled = state.answered;
+
+                if (state.answered) {
+                    if (color.id === p.correctColor.id) {
+                        btn.classList.add('is-correct');
+                    } else if (color.id === state.selectedColorId) {
+                        btn.classList.add('is-wrong');
+                    } else {
+                        btn.classList.add('is-dimmed');
+                    }
+                }
+
+                const swatch = document.createElement('span');
+                swatch.className = 'choice-swatch';
+                swatch.style.backgroundColor = color.hex;
+                swatch.style.color = color.text;
+                swatch.textContent = state.showSymbols ? color.symbol : '';
+
+                const label = document.createElement('span');
+                label.className = 'choice-label';
+                label.textContent = color.name;
+
+                btn.appendChild(swatch);
+                btn.appendChild(label);
+
+                if (state.answered) {
+                    const status = document.createElement('span');
+                    status.className = 'choice-status';
+                    if (color.id === p.correctColor.id) {
+                        status.textContent = '✓';
+                        status.style.color = 'var(--success)';
+                    } else if (color.id === state.selectedColorId) {
+                        status.textContent = '✕';
+                        status.style.color = 'var(--danger)';
+                    }
+                    btn.appendChild(status);
+                }
+
+                btn.addEventListener('click', () => handleAnswer(color.id));
+                choicesGrid.appendChild(btn);
+            });
+
+            // Feedback & 3D Lock State
+            const feedbackCard = document.getElementById('feedback-card');
+            const lockOverlay = document.getElementById('three-lock-overlay');
+
+            if (!state.answered) {
+                feedbackCard.className = 'feedback-card';
+                lockOverlay.classList.remove('unlocked');
+            } else {
+                const isRight = state.selectedColorId === p.correctColor.id;
+                feedbackCard.className = `feedback-card visible ${isRight ? 'correct' : 'wrong'}`;
+
+                if (isRight) {
+                    document.getElementById('feedback-title').textContent = 'Correct! Great spatial visualization.';
+                    document.getElementById('feedback-desc').innerHTML =
+                        `<strong>${p.correctColor.name}</strong> folds onto the <strong>${p.targetFaceName}</strong> face. Drag the 3D cube below or scrub the fold slider to inspect every side!`;
+                } else {
+                    const pickedColor = PALETTE.find(c => c.id === state.selectedColorId);
+                    const pickedIdx = p.colors.findIndex(c => c.id === state.selectedColorId);
+                    const pickedFace = p.foldInfo.positionByIdx[pickedIdx];
+                    document.getElementById('feedback-title').textContent = `Not quite — the answer is ${p.correctColor.name}.`;
+                    document.getElementById('feedback-desc').innerHTML =
+                        `<strong>${pickedColor.name}</strong> actually lands on <strong>${pickedFace}</strong>, while <strong>${p.correctColor.name}</strong> lands on <strong>${p.targetFaceName}</strong>.`;
+                }
+
+                lockOverlay.classList.add('unlocked');
+            }
+
+            document.getElementById('streak-val').textContent = state.streak;
+            document.getElementById('score-val').textContent = `${state.score} / ${state.attempted}`;
+        }
+
+        function handleAnswer(colorId) {
+            if (state.answered) return;
+            state.answered = true;
+            state.selectedColorId = colorId;
+            state.attempted++;
+
+            if (colorId === state.puzzle.correctColor.id) {
+                state.score++;
+                state.streak++;
+            } else {
+                state.streak = 0;
+            }
+
+            render2DNet();
+            renderQuizUI();
+            triggerFoldAnimation();
+        }
+
+        // =========================================================================
+        // 6. INTERACTIVE THREE.JS 3D CUBE FOLDER
+        // =========================================================================
+        let scene, camera, renderer, rootGroup;
+        let hingeNodes = [];
+        let isDragging = false;
+        let prevPointer = { x: 0, y: 0 };
+        let cameraSpherical = { theta: 0.55, phi: 1.15, radius: 3.6 };
+
+        function initThreeJS() {
+            const viewport = document.getElementById('three-viewport');
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0f172a);
+
+            camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+            updateCameraOrbit();
+
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            viewport.appendChild(renderer.domElement);
+
+            // Balanced three-point lighting so all 6 colored faces look crisp
+            const ambient = new THREE.AmbientLight(0xffffff, 0.72);
+            scene.add(ambient);
+
+            const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.55);
+            dirLight1.position.set(4, 6, 5);
+            scene.add(dirLight1);
+
+            const dirLight2 = new THREE.DirectionalLight(0xc7d2fe, 0.35);
+            dirLight2.position.set(-5, -4, -3);
+            scene.add(dirLight2);
+
+            // Keep renderer strictly matched to viewport container size
+            const ro = new ResizeObserver(() => {
+                const w = viewport.clientWidth;
+                const h = viewport.clientHeight;
+                if (w > 0 && h > 0) {
+                    camera.aspect = w / h;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(w, h, false);
+                }
+            });
+            ro.observe(viewport);
+
+            // Pointer drag to orbit 3D cube
+            viewport.addEventListener('pointerdown', (e) => {
+                isDragging = true;
+                prevPointer = { x: e.clientX, y: e.clientY };
+                viewport.setPointerCapture(e.pointerId);
+            });
+
+            viewport.addEventListener('pointermove', (e) => {
+                if (!isDragging) return;
+                const dx = e.clientX - prevPointer.x;
+                const dy = e.clientY - prevPointer.y;
+                prevPointer = { x: e.clientX, y: e.clientY };
+
+                cameraSpherical.theta -= dx * 0.012;
+                cameraSpherical.phi = Math.max(0.25, Math.min(Math.PI - 0.25, cameraSpherical.phi - dy * 0.012));
+                updateCameraOrbit();
+            });
+
+            viewport.addEventListener('pointerup', (e) => {
+                isDragging = false;
+                try { viewport.releasePointerCapture(e.pointerId); } catch (_) {}
+            });
+        }
+
+        function updateCameraOrbit() {
+            if (!camera) return;
+            const { theta, phi, radius } = cameraSpherical;
+            camera.position.set(
+                radius * Math.sin(phi) * Math.sin(theta),
+                radius * Math.cos(phi),
+                radius * Math.sin(phi) * Math.cos(theta)
+            );
+            camera.lookAt(0, 0, 0);
+        }
+
+        function createTileFaceTexture(colorObj, isClue, landedFaceName, isExterior) {
+            const p = state.puzzle;
+            const canvas = document.createElement('canvas');
+            canvas.width = 256;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+
+            if (!isExterior) {
+                // Interior backing
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillRect(0, 0, 256, 256);
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 8;
+                ctx.strokeRect(4, 4, 248, 248);
+                ctx.fillStyle = '#475569';
+                ctx.font = 'bold 24px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(landedFaceName, 128, 128);
+                return new THREE.CanvasTexture(canvas);
+            }
+
+            // Exterior colored surface
+            ctx.fillStyle = colorObj.hex;
+            ctx.fillRect(0, 0, 256, 256);
+
+            ctx.strokeStyle = isClue ? '#0f172a' : 'rgba(255,255,255,0.5)';
+            ctx.lineWidth = isClue ? 16 : 8;
+            ctx.strokeRect(6, 6, 244, 244);
+
+            if (state.showSymbols) {
+                ctx.fillStyle = colorObj.text;
+                ctx.font = 'bold 84px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(colorObj.symbol, 128, 118);
+            }
+
+            // Face name pill
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+            ctx.beginPath();
+            ctx.roundRect(38, 184, 180, 42, 10);
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 20px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(isClue ? `${landedFaceName} (CLUE)` : landedFaceName, 128, 206);
+
+            // Edge arrow pill on Clue square
+            if (isClue) {
+                ctx.fillStyle = '#4f46e5';
+                ctx.beginPath();
+                ctx.roundRect(58, 20, 140, 30, 8);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 15px Inter, sans-serif';
+                ctx.fillText(`${p.edgeDirObj.arrow} ${p.edgeTargetFaceName}`, 128, 36);
+            }
+
+            return new THREE.CanvasTexture(canvas);
+        }
+
+        function build3DCubeModel() {
+            if (rootGroup) {
+                scene.remove(rootGroup);
+            }
+            hingeNodes = [];
+
+            const p = state.puzzle;
+            const clueIdx = p.clueIdx;
+
+            rootGroup = new THREE.Group();
+            // Orient the entire folded hierarchy so the Clue tile lands on `clueFaceName`
+            // and its marked edge points toward `edgeTargetFaceName`.
+            rootGroup.quaternion.copy(p.foldInfo.worldQuat);
+
+            // In local space, the clue tile lies at z = 0 facing +Z, so when folded 90° backward (-Z),
+            // the center of the closed unit cube is at local (0, 0, -0.5).
+            const centerOffset = new THREE.Vector3(0, 0, -0.5).applyQuaternion(rootGroup.quaternion);
+            rootGroup.position.copy(centerOffset).negate();
+            scene.add(rootGroup);
+
+            function makeTileMesh(idx) {
+                const color = p.colors[idx];
+                const isClue = idx === clueIdx;
+                const landedFace = p.foldInfo.positionByIdx[idx];
+
+                const geo = new THREE.BoxGeometry(0.98, 0.98, 0.03);
+                const matEdge = new THREE.MeshStandardMaterial({ color: 0x1e293b });
+                // BoxGeometry faces: +X, -X, +Y, -Y, +Z (exterior), -Z (interior)
+                const texExt = createTileFaceTexture(color, isClue, landedFace, true);
+                const texInt = createTileFaceTexture(color, isClue, landedFace, false);
+
+                const matExt = new THREE.MeshStandardMaterial({ map: texExt, roughness: 0.35 });
+                const matInt = new THREE.MeshStandardMaterial({ map: texInt, roughness: 0.55 });
+
+                return new THREE.Mesh(geo, [matEdge, matEdge, matEdge, matEdge, matExt, matInt]);
+            }
+
+            // Root tile (clue square)
+            const rootMesh = makeTileMesh(clueIdx);
+            rootGroup.add(rootMesh);
+
+            // Recursively build hinged child flaps
+            function attachChildren(parentIdx, parentObj) {
+                for (const edge of p.foldInfo.children[parentIdx]) {
+                    const pivot = new THREE.Group();
+                    const tileMesh = makeTileMesh(edge.idx);
+
+                    // dx: +1 is RIGHT (+X), -1 is LEFT (-X)
+                    // dy: +1 is DOWN (-Y), -1 is UP (+Y)
+                    if (edge.dx === 1) {
+                        pivot.position.set(0.5, 0, 0);
+                        tileMesh.position.set(0.5, 0, 0);
+                        hingeNodes.push({ pivot, axis: 'y', dir: 1 });
+                    } else if (edge.dx === -1) {
+                        pivot.position.set(-0.5, 0, 0);
+                        tileMesh.position.set(-0.5, 0, 0);
+                        hingeNodes.push({ pivot, axis: 'y', dir: -1 });
+                    } else if (edge.dy === 1) {
+                        pivot.position.set(0, -0.5, 0);
+                        tileMesh.position.set(0, -0.5, 0);
+                        hingeNodes.push({ pivot, axis: 'x', dir: 1 });
+                    } else if (edge.dy === -1) {
+                        pivot.position.set(0, 0.5, 0);
+                        tileMesh.position.set(0, 0.5, 0);
+                        hingeNodes.push({ pivot, axis: 'x', dir: -1 });
+                    }
+
+                    pivot.add(tileMesh);
+                    parentObj.add(pivot);
+                    attachChildren(edge.idx, tileMesh);
+                }
+            }
+
+            attachChildren(clueIdx, rootMesh);
+            applyFoldAmount(state.foldProgress);
+        }
+
+        function applyFoldAmount(t) {
+            state.foldProgress = t;
+            const angle = t * (Math.PI / 2);
+            for (const h of hingeNodes) {
+                if (h.axis === 'y') {
+                    h.pivot.rotation.y = h.dir * angle;
+                } else {
+                    h.pivot.rotation.x = h.dir * angle;
+                }
+            }
+            document.getElementById('fold-slider').value = Math.round(t * 100);
+            document.getElementById('fold-pct').textContent = `${Math.round(t * 100)}%`;
+        }
+
+        function triggerFoldAnimation() {
+            state.animatingFold = true;
+            let start = null;
+            const duration = 900;
+
+            function step(ts) {
+                if (!state.animatingFold) return;
+                if (!start) start = ts;
+                const elapsed = ts - start;
+                const raw = Math.min(1, elapsed / duration);
+                // Smooth cubic ease-out
+                const eased = 1 - Math.pow(1 - raw, 3);
+                applyFoldAmount(eased);
+                if (raw < 1) {
+                    requestAnimationFrame(step);
+                } else {
+                    state.animatingFold = false;
+                }
+            }
+            applyFoldAmount(0);
+            requestAnimationFrame(step);
+        }
+
+        function animateLoop() {
+            requestAnimationFrame(animateLoop);
+            if (renderer && scene && camera) {
+                renderer.render(scene, camera);
+            }
+        }
+
+        // =========================================================================
+        // 7. ROUND LIFECYCLE & EVENT LISTENERS
+        // =========================================================================
+        function startRound(incrementNumber) {
+            if (incrementNumber) state.puzzleNum++;
+            state.answered = false;
+            state.selectedColorId = null;
+            state.animatingFold = false;
+            state.puzzle = generatePuzzle();
+
+            // Set comfortable viewing angle facing FRONT (+Z) and TOP (+Y)
+            cameraSpherical = { theta: 0.52, phi: 1.12, radius: 3.6 };
+            updateCameraOrbit();
+
+            render2DNet();
+            renderQuizUI();
+            build3DCubeModel();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initThreeJS();
+            startRound(false);
+            animateLoop();
+
+            window.addEventListener('resize', () => {
+                if (state.puzzle) render2DNet();
+            });
+
+            document.getElementById('clue-filter').addEventListener('change', (e) => {
+                state.clueFilter = e.target.value;
+                startRound(false);
+            });
+
+            document.getElementById('toggle-symbols').addEventListener('change', (e) => {
+                state.showSymbols = e.target.checked;
+                render2DNet();
+                renderQuizUI();
+                build3DCubeModel();
+            });
+
+            document.getElementById('btn-next').addEventListener('click', () => {
+                startRound(true);
+            });
+
+            document.getElementById('btn-skip').addEventListener('click', () => {
+                startRound(false);
+            });
+
+            document.getElementById('fold-slider').addEventListener('input', (e) => {
+                state.animatingFold = false;
+                applyFoldAmount(Number(e.target.value) / 100);
+            });
+
+            document.getElementById('btn-animate-fold').addEventListener('click', () => {
+                triggerFoldAnimation();
+            });
+        });
+    </script>
+</body>
+</html>
